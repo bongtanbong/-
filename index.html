@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>팔레트 계산기</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00796b">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Arial', sans-serif;
+      background: #f0f0f0;
+      margin: 0;
+    }
+    .container {
+      text-align: center;
+      font-size: 24px;
+      padding: 30px;
+      background: white;
+      border-radius: 12px;
+      border: 3px solid #00796b;
+      max-width: 500px;
+      width: 95%;
+    }
+    h2 { font-size: 32px; margin-bottom: 20px; color: #00796b; }
+    select, input {
+      font-size: 26px;
+      padding: 15px;
+      margin: 15px 0;
+      width: 95%;
+      text-align: center;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+    }
+    button {
+      font-size: 26px;
+      padding: 20px;
+      margin: 10px;
+      cursor: pointer;
+      border-radius: 10px;
+      border: none;
+      width: 45%;
+      color: white;
+    }
+    .calc-btn { background: #2e7d32; }
+    .reset-btn { background: #c62828; }
+    #result { margin-top: 30px; font-size: 28px; font-weight: bold; }
+    .pal { font-size: 40px; color: #2e7d32; }
+    .remain { font-size: 34px; color: #c62828; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📦 팔레트 계산기</h2>
+
+    <label>호기 선택</label><br>
+    <select id="machine">
+      <option value="" disabled selected>선택</option>
+      <option value="13호기">13호기</option>
+      <option value="14호기">14호기</option>
+      <option value="15호기">15호기</option>
+    </select><br>
+
+    <label>총수량</label><br>
+    <input type="number" id="total" placeholder="예: 2000"><br>
+
+    <label>팔레트당 적재박스</label><br>
+    <select id="perPalSelect" onchange="toggleCustomInput()">
+      <option value="" disabled selected>선택</option>
+      <option value="48">48</option>
+      <option value="56">56</option>
+      <option value="72">72</option>
+      <option value="203">203</option>
+      <option value="240">240</option>
+      <option value="custom">직접입력</option>
+    </select><br>
+    <input type="number" id="perPalCustom" placeholder="직접입력" style="display:none;"><br>
+
+    <button class="calc-btn" onclick="calc()">계산</button>
+    <button class="reset-btn" onclick="resetForm()">리셋</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function toggleCustomInput() {
+      const perPalSelect = document.getElementById('perPalSelect').value;
+      const customInput = document.getElementById('perPalCustom');
+      customInput.style.display = (perPalSelect === 'custom') ? 'block' : 'none';
+    }
+
+    function calc() {
+      let machine = document.getElementById('machine').value;
+      let total = parseInt(document.getElementById('total').value);
+      let perPalSelect = document.getElementById('perPalSelect').value;
+      let perPal = perPalSelect === 'custom' ? parseInt(document.getElementById('perPalCustom').value) : parseInt(perPalSelect);
+
+      if (!machine || isNaN(total) || isNaN(perPal) || perPal <= 0) {
+        document.getElementById('result').innerHTML = "<span style='color:red;'>입력을 확인하세요.</span>";
+        return;
+      }
+
+      let pallets = Math.floor(total / perPal);
+      let remain = total % perPal;
+
+      let resultText = `<div class="pal">팔레트: ${pallets} 개</div>` +
+                       `<div class="remain">잔량: ${remain} 박스</div>`;
+      document.getElementById('result').innerHTML = resultText;
+    }
+
+    function resetForm() {
+      document.getElementById('machine').value = "";
+      document.getElementById('total').value = "";
+      document.getElementById('perPalSelect').value = "";
+      document.getElementById('perPalCustom').value = "";
+      document.getElementById('perPalCustom').style.display = 'none';
+      document.getElementById('result').innerHTML = "";
+    }
+
+    // PWA 서비스워커 등록
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
